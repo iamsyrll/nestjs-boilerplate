@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  uuid     String @unique @default(uuid())
+  username String @unique
+  name     String @db.VarChar(100)
+  email    String @db.VarChar(100) @unique
+  password String
+  is_active Int @default(0)
+  token String? 
+
+  roles UserRole[]
+
+  created_at Int?
+  updated_at Int?
+  created_by Int?
+  updated_by Int?
+
+  @@index([email])
+  @@index([is_active])
+  @@index([created_at])
+  @@index([updated_at])
+
+  @@map("users")
+}
+
+model Role {
+  id   Int    @id @default(autoincrement())
+  uuid String @unique @default(uuid())
+  name String @unique
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  created_at Int?
+  updated_at Int?
+  created_by Int?
+  updated_by Int?
+
+  @@index([name])
+  @@index([created_at])
+  @@index([updated_at])
+
+  @@map("roles")
+}
+
+model Permission {
+  id    Int    @id @default(autoincrement())
+  uuid  String @unique @default(uuid())
+  name  String @unique
+  roles RolePermission[]
+
+  created_at Int?
+  updated_at Int?
+  created_by Int?
+  updated_by Int?
+
+  @@index([name])
+  @@index([created_at])
+  @@index([updated_at])
+
+  @@map("permission")
+}
+
+model UserRole {
+  user_id Int
+  role_id Int
+
+  user User @relation(fields: [user_id], references: [id])
+  role Role @relation(fields: [role_id], references: [id])
+
+  created_at Int?
+  updated_at Int?
+  created_by Int?
+  updated_by Int?
+
+  @@id([user_id, role_id])
+  @@map("user_role")
+}
+
+model RolePermission {
+  role_id       Int
+  permission_id Int
+
+  role       Role       @relation(fields: [role_id], references: [id])
+  permission Permission @relation(fields: [permission_id], references: [id])
+
+  created_at Int?
+  updated_at Int?
+  created_by Int?
+  updated_by Int?
+
+  @@id([role_id, permission_id])
+  @@map("role_permission")
+}
